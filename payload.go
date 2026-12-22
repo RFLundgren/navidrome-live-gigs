@@ -83,13 +83,18 @@ type Stats struct {
 }
 
 // buildPayload turns the stored records into one user's results: the artists they can see, one
-// entry per event however many of their artists play it, soonest first.
+// entry per event however many of their artists play it, soonest first. monthsAhead leaves out gigs
+// further off than that; 0 keeps them all.
 func buildPayload(artists []scanArtist, records map[string]artistRecord, noMbid []ArtistRef,
-	visible map[string]bool, plays map[string]int, now time.Time) Payload {
+	visible map[string]bool, plays map[string]int, now time.Time, monthsAhead int) Payload {
 	p := Payload{Version: payloadVersion, GeneratedAt: now.UTC().Format(time.RFC3339),
 		Gigs: []gig{}, ArtistsWithoutMbid: []ArtistRef{}, ArtistsNotFound: []ArtistRef{}}
 	// A day's grace, so a gig isn't dropped while it is still today at the venue.
 	cutoff := now.UTC().AddDate(0, 0, -1).Format("2006-01-02")
+	until := ""
+	if monthsAhead > 0 {
+		until = now.UTC().AddDate(0, monthsAhead, 0).Format("2006-01-02")
+	}
 	index := map[string]int{}
 	for _, a := range artists {
 		if !visible[a.ID] {
@@ -107,7 +112,7 @@ func buildPayload(artists []scanArtist, records map[string]artistRecord, noMbid 
 		}
 		has := false
 		for _, g := range r.Gigs {
-			if max(g.Date, g.EndDate) < cutoff {
+			if max(g.Date, g.EndDate) < cutoff || (until != "" && g.Date > until) {
 				continue
 			}
 			has = true

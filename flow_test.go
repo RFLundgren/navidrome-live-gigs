@@ -359,6 +359,30 @@ func TestPastGigsDropOut(t *testing.T) {
 	require.Len(t, f.payload(t, "admin").Gigs, 1)
 }
 
+func TestMonthsAhead(t *testing.T) {
+	f := newFakeServer(t)
+	f.scan(t, false)
+	require.Len(t, f.payload(t, "admin").Gigs, 2) // blank: everything, here 15 January and 10 June
+	n, used := len(f.calls), loadBudget().Used
+
+	rebuilt := func(months string) []gig {
+		f.config["monthsAhead"] = months
+		f.scan(t, false) // what saving the settings runs
+		return f.payload(t, "admin").Gigs
+	}
+	require.Len(t, rebuilt("3"), 1)
+	require.Equal(t, "2027-01-15", f.payload(t, "admin").Gigs[0].Date)
+	require.Len(t, rebuilt("5"), 1) // to 22 May
+	require.Len(t, rebuilt("6"), 2) // to 22 June
+	require.Len(t, rebuilt("0"), 2)
+	require.Len(t, rebuilt(""), 2)
+
+	require.Equal(t, used, loadBudget().Used) // no lookups, only the free quota question
+	for _, c := range f.calls[n:] {
+		require.Equal(t, "/v3/quota", c)
+	}
+}
+
 func TestRefreshDue(t *testing.T) {
 	now := time.Date(2026, 12, 22, 5, 15, 0, 0, time.UTC)
 	ago := func(d int) int64 { return now.AddDate(0, 0, -d).UnixMilli() }

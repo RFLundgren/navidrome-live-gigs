@@ -1,7 +1,7 @@
 {
   "name": "Live Gigs",
   "author": "RFLundgren",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Finds upcoming gigs by the artists in your library with JamBase, near you or anywhere in the world. Results are shown in Navidrome and Cirque. Needs a free JamBase API key.",
   "website": "https://github.com/RFLundgren/navidrome-live-gigs",
   "actions": [
@@ -61,6 +61,13 @@
           "description": "Two letters, for example AU, US, GB or DE",
           "maxLength": 2
         },
+        "monthsAhead": {
+          "type": "integer",
+          "title": "Months Ahead",
+          "description": "Only show gigs in the next this many months, for example 3. Leave blank to show every gig JamBase lists. JamBase's free plan lists about 6 months ahead. Changing this uses no extra lookups.",
+          "minimum": 1,
+          "maximum": 24
+        },
         "monthlyLimit": {
           "type": "integer",
           "title": "Monthly Lookup Limit",
@@ -111,6 +118,10 @@
               "scope": "#/properties/homeCountry"
             }
           ]
+        },
+        {
+          "type": "Control",
+          "scope": "#/properties/monthsAhead"
         },
         {
           "type": "HorizontalLayout",

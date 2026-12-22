@@ -17,7 +17,7 @@ import (
 )
 
 const (
-	pluginVersion = "0.1.0"
+	pluginVersion = "0.2.0"
 	logPrefix     = "Live Gigs: "
 
 	queueName     = "gigs"
@@ -429,6 +429,8 @@ func publish(st scanState) error {
 	var noMbid []ArtistRef
 	_ = loadJSON(keyNoMbid, &noMbid)
 	home := homePlace()
+	// Every gig JamBase lists is stored, so changing this never costs a lookup.
+	monthsAhead := max(int(configInt("monthsAhead", 0)), 0)
 	b := loadBudget()
 	users, err := targetUsers()
 	if err != nil {
@@ -446,7 +448,7 @@ func publish(st scanState) error {
 		for _, a := range arts {
 			visible[a.ID] = true
 		}
-		p := buildPayload(artists, records, noMbid, visible, artistPlays(u), nowFn())
+		p := buildPayload(artists, records, noMbid, visible, artistPlays(u), nowFn(), monthsAhead)
 		p.Home, p.Problem = home, st.Problem
 		p.Stats.LookupsUsed, p.Stats.LookupLimit = b.Used, b.Limit
 		if st.CompletedAt != 0 {

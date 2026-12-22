@@ -46,6 +46,7 @@ With plugin auto-reload on, Navidrome picks the file up within a few seconds. Ot
 | JamBase API Key | blank | Your key. Clearing it deletes the stored gigs. |
 | Home City | blank | The centre of "near me", for example `Melbourne`. |
 | Home Country Code | blank | Two letters, for example `AU`, `US`, `GB` or `DE`. |
+| Months Ahead | blank (all) | Only show gigs in the next this many months, from 1 to 24. Blank shows every gig JamBase lists; its free plan lists about 6 months ahead. |
 | Monthly Lookup Limit | 900 | The plugin stops at this many lookups a month. 1000 is the most you can set. |
 | Minimum Albums Owned | 1 | Only check artists you have at least this many albums by. |
 | Users | blank (everyone) | Comma-separated usernames who get results. |
@@ -60,6 +61,10 @@ To watch progress on a Docker install, run:
 ```
 docker logs -f navidrome 2>&1 | grep "Live Gigs"
 ```
+
+### Changing settings later
+
+Click **Save** after a change. The plugin restarts, and within about a minute the lists are rebuilt with the new settings. Changing **Months Ahead** uses no lookups of its own, because the plugin keeps every gig JamBase lists and only picks which ones to show. A daily check that is due still runs as usual.
 
 ## Lookups
 
