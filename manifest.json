@@ -1,0 +1,144 @@
+{
+  "name": "Live Gigs",
+  "author": "RFLundgren",
+  "version": "0.1.0",
+  "description": "Finds upcoming gigs by the artists in your library with JamBase, near you or anywhere in the world. Results are shown in Navidrome and Cirque. Needs a free JamBase API key.",
+  "website": "https://github.com/RFLundgren/navidrome-live-gigs",
+  "actions": [
+    {
+      "name": "scanNow",
+      "label": "Check Now",
+      "description": "Checks your artists for gigs straight away instead of waiting for the daily check. Uses some of your monthly JamBase lookups."
+    },
+    {
+      "name": "publishNow",
+      "label": "Rebuild Results",
+      "description": "Rebuilds the results from the last check with the current settings. Uses no lookups, apart from one when the home city changes."
+    }
+  ],
+  "permissions": {
+    "http": {
+      "reason": "Look up your artists' upcoming gigs on JamBase (only MusicBrainz and JamBase artist IDs and your home city are sent)",
+      "requiredHosts": [
+        "api.data.jambase.com"
+      ]
+    },
+    "subsonicapi": {
+      "reason": "Read the library's artists and play counts (getArtists, getAlbumList2) and keep each user's Gigs-Data playlist up to date (getPlaylists, createPlaylist, updatePlaylist)"
+    },
+    "users": {
+      "reason": "Required alongside subsonicapi - lists the users who get results and the admin the library is read as"
+    },
+    "scheduler": {
+      "reason": "Run the daily check"
+    },
+    "taskqueue": {
+      "reason": "Look artists up in the background, one request at a time",
+      "maxTaskDuration": 300
+    },
+    "kvstore": {
+      "reason": "Keep each artist's gigs and count the lookups used this month",
+      "maxSize": "32MB"
+    }
+  },
+  "config": {
+    "schema": {
+      "type": "object",
+      "properties": {
+        "apiKey": {
+          "type": "string",
+          "title": "JamBase API Key",
+          "description": "Free from data.jambase.com (Account > API keys). It starts with jbd_ and is only sent to JamBase. Clearing it deletes the stored gigs."
+        },
+        "homeCity": {
+          "type": "string",
+          "title": "Home City",
+          "description": "For 'Near me', for example Melbourne"
+        },
+        "homeCountry": {
+          "type": "string",
+          "title": "Home Country Code",
+          "description": "Two letters, for example AU, US, GB or DE",
+          "maxLength": 2
+        },
+        "monthlyLimit": {
+          "type": "integer",
+          "title": "Monthly Lookup Limit",
+          "description": "The plugin stops at this many JamBase lookups a month. The free plan includes 1000 and charges for more, so 1000 is the most you can set.",
+          "default": 900,
+          "minimum": 50,
+          "maximum": 1000
+        },
+        "minAlbums": {
+          "type": "integer",
+          "title": "Minimum Albums Owned",
+          "description": "Only check artists with at least this many albums in your library. Raise it if you have more artists than the monthly limit can cover.",
+          "default": 1,
+          "minimum": 1
+        },
+        "users": {
+          "type": "string",
+          "title": "Users",
+          "description": "Comma-separated usernames who get results. Leave blank for every user. Each user only sees artists from libraries they can access."
+        },
+        "cron": {
+          "type": "string",
+          "title": "Daily Check Schedule",
+          "description": "Cron expression in the server's time zone (default: every day at 05:15)",
+          "default": "15 5 * * *"
+        }
+      }
+    },
+    "uiSchema": {
+      "type": "VerticalLayout",
+      "elements": [
+        {
+          "type": "Control",
+          "scope": "#/properties/apiKey",
+          "options": {
+            "format": "password"
+          }
+        },
+        {
+          "type": "HorizontalLayout",
+          "elements": [
+            {
+              "type": "Control",
+              "scope": "#/properties/homeCity"
+            },
+            {
+              "type": "Control",
+              "scope": "#/properties/homeCountry"
+            }
+          ]
+        },
+        {
+          "type": "HorizontalLayout",
+          "elements": [
+            {
+              "type": "Control",
+              "scope": "#/properties/monthlyLimit"
+            },
+            {
+              "type": "Control",
+              "scope": "#/properties/minAlbums"
+            }
+          ]
+        },
+        {
+          "type": "HorizontalLayout",
+          "elements": [
+            {
+              "type": "Control",
+              "scope": "#/properties/users"
+            },
+            {
+              "type": "Control",
+              "scope": "#/properties/cron"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
