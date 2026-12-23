@@ -4,8 +4,8 @@
 
 Live Gigs is a Navidrome plugin. Once a day it asks [JamBase](https://www.jambase.com) for the upcoming gigs of the artists in your library, and builds a list for every user. The lists show up in:
 
-- **Navidrome's web interface** ([navidrome_experimental](https://github.com/RFLundgren/navidrome_experimental)): a **Live Gigs** page in the sidebar and **Upcoming gigs** on artist pages.
-- **Cirque** for Android and **Cirque Desktop** for Windows: a **Gigs near you** card on Home, a **Live Gigs** page and upcoming gigs on artist pages.
+- **Navidrome's web interface** ([navidrome_experimental](https://github.com/RFLundgren/navidrome_experimental)): a **Live Gigs** page in the sidebar and **Upcoming gigs** on artist pages (`:develop` image, December 2026 or later).
+- **[Cirque](https://github.com/RFLundgren/Cirque_Release)** for Android phones and tablets (0.1.220 or later) and **[Cirque Desktop](https://github.com/RFLundgren/Cirque_Desktop_Release)** for Windows (1.0.44 or later): gigs near you on Home, a **Live Gigs** page and upcoming gigs on artist pages. Each user can also choose how many months ahead to show.
 
 Each of them can show gigs near your home city, in one country, across Europe, or everywhere, and links to the ticket page.
 
@@ -29,9 +29,9 @@ Concert data by <a href="https://www.jambase.com" rel="nofollow">JamBase</a>.
 
 ### 2. Copy the plugin to the server
 
-Put `live-gigs.ndp` in your Navidrome plugins folder (for a Docker install, the `plugins` folder inside your data volume). Keep the file name: Navidrome uses it as the plugin's ID.
+Download `live-gigs.ndp` from the [latest release](https://github.com/RFLundgren/navidrome-live-gigs/releases/latest) and put it in your Navidrome plugins folder (for a Docker install, the `plugins` folder inside your data volume). Keep the file name: Navidrome uses it as the plugin's ID.
 
-With plugin auto-reload on, Navidrome picks the file up within a few seconds. Otherwise restart Navidrome. When you copy a newer version over an old one later, click **Enable** on its page again. Your settings and stored results are kept.
+With plugin auto-reload on, Navidrome picks the file up within a few seconds. Otherwise restart Navidrome. When you copy a newer version over an old one later, click **Enable** on its page again. Your settings and stored results are kept. Don't delete the old file first: that deletes both, including your key.
 
 ### 3. Set it up
 
@@ -127,6 +127,16 @@ Clients that show this data must show "Concert data by JamBase" with a link to h
 - **The key wasn't accepted.** Copy it again from **Account**, then **API keys**, and check the trial hasn't run out.
 - **An artist you know is touring isn't listed.** They need a MusicBrainz artist ID in the tags, and JamBase has to list the gig. `artistsNotFound` shows the artists JamBase doesn't know.
 - **"Near me" isn't offered.** Fill in both Home City and Home Country Code, and use the city's usual English spelling.
+
+## Release notes
+
+### 0.2.0
+
+First public release.
+
+- Upcoming gigs by your library's artists from JamBase, checked once a day, for every user.
+- A monthly lookup limit, so the plugin stops before JamBase's free allowance runs out.
+- **Months Ahead** limits how far ahead the lists go.
 
 ## Building from source
 
